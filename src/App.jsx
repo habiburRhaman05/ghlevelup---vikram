@@ -104,13 +104,33 @@
 // }
 
 
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import useScrollRestoration from "@/hooks/useScrollRestoration";
 import Home from "@/pages/Home.jsx";
 
 // true = show only the maintenance warning, false = normal site
 const IS_UNDER_MAINTENANCE = true;
+// Shown on the error page for emergencies
+const CONTACT_EMAIL = "admin@ghlevelup.com";
+
+// Which error screen to show: "503", "500" or "404"
+const ERROR_CODE = "503";
+
+const ERRORS = {
+  503: {
+    title: "Service Temporarily Unavailable",
+    text: "The server is temporarily unable to service your request. Please try again later.",
+  },
+  500: {
+    title: "Internal Server Error",
+    text: "The server encountered an error and could not complete your request.",
+  },
+  404: {
+    title: "Not Found",
+    text: "The requested page was not found on this server.",
+  },
+};
 
 /**
  * Home is imported eagerly - it's the landing page and the most common
@@ -152,35 +172,43 @@ const ServiceComingSoon = lazy(() => import("@/pages/ServiceComingSoon.jsx"));
 const NotFound = lazy(() => import("@/pages/NotFound.jsx"));
 
 /**
- * Full-screen centered warning. It sits above everything, so no header,
+ * Plain server-style error page. It sits above everything, so no header,
  * footer or page content is visible.
  */
 function Maintenance() {
+  const heading = `${ERROR_CODE} ${ERRORS[ERROR_CODE].title}`;
+
+  // Show the error in the browser tab too
+  useEffect(() => {
+    document.title = heading;
+  }, [heading]);
+
   return (
     <div
-      role="alert"
       style={{
         position: "fixed",
         inset: 0,
         zIndex: 2147483647,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        padding: "24px",
+        overflowY: "auto",
+        padding: "16px",
         background: "#fff",
-        color: "#111",
+        color: "#000",
+        textAlign: "center",
+        fontFamily: '"Times New Roman", Times, serif',
       }}
     >
-      <h1 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "16px" }}>
-        Under Maintenance
+      <h1 style={{ margin: "20px 0", fontSize: "2em", fontWeight: 700, color: "#000" }}>
+        {heading}
       </h1>
-      <p style={{ fontSize: "1.125rem", marginBottom: "8px" }}>
-        Your site is using an old tech stack.
+      <hr style={{ border: 0, borderTop: "1px solid #ccc" }} />
+      <p>
+        {ERRORS[ERROR_CODE].text}
       </p>
-      <p style={{ fontSize: "1.125rem", fontWeight: 600 }}>
-        Upgrade your stack.
+      <p>
+        For emergencies, contact{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#00e", textDecoration: "underline" }}>
+          {CONTACT_EMAIL}
+        </a>
       </p>
     </div>
   );
